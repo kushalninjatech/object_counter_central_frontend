@@ -3,6 +3,7 @@ import {
   LayoutDashboard,
   Building2,
   ScanLine,
+  FileBarChart,
   Upload,
   Server,
   Shield
@@ -12,6 +13,7 @@ const navigation = [
   { name: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
   { name: 'Organizations', to: '/organizations', icon: Building2 },
   { name: 'Detections', to: '/detections', icon: ScanLine },
+  { name: 'Reports', to: '/reports', icon: FileBarChart },
   { name: 'Test Upload', to: '/upload', icon: Upload },
 ];
 
@@ -32,7 +34,7 @@ export default function Layout() {
           </div>
           <div className="flex flex-col">
             <span className="text-lg font-bold text-white tracking-tight">Central Server</span>
-            <span className="text-xs text-slate-400 font-medium">ANPR Management</span>
+            <span className="text-xs text-slate-400 font-medium">Object Detection</span>
           </div>
         </div>
 

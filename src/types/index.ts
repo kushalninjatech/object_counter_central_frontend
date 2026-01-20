@@ -97,28 +97,33 @@ export interface LocationListResponse {
 }
 
 // ANPR Detection Types
-export type ProcessingStatus = 'pending' | 'processing' | 'success' | 'failed';
-export type NumberplateColor = 'white' | 'yellow' | 'black' | 'unknown';
-export type VehicleSide = 'front' | 'rear' | 'side' | 'unknown';
+export type ProcessingStatus = 'pending' | 'processing' | 'retrying' | 'success' | 'failed';
+export type NumberplateColor = 'white' | 'yellow' | 'black' | 'blue' | 'red' | 'green' | 'unknown';
+export type VehicleSide = 'front' | 'back' | 'side' | 'unknown';
+export type ActivityType = 'in' | 'out';
 
 export interface Detection {
   detection_id: number;
   client_detection_id: string | null;
   organization_id: number;
+  organization_name: string | null; // Organization name from join
   camera_id: string;
   camera_name: string | null;
-  vehicle_class: string | null;
+  object_type: string | null; // Renamed from vehicle_class
   vehicle_track_id: string | null;
+  activity_type: ActivityType | null;
+  detected_at: string | null; // Client-side detection timestamp
+  image_url: string | null; // URL for accessing the image (e.g., /uploads/detections/1/2025/01/uuid.jpg)
   status: ProcessingStatus;
   retry_count: number;
   error_message: string | null;
-  created_at: string;
+  created_at: string; // Server received timestamp
   updated_at: string;
   numberplate_available: boolean | null;
-  numberplate_text: string | null;
-  numberplate_color: NumberplateColor | null;
+  numberplate_color: NumberplateColor | null; // numberplate_text removed as requested
   vehicle_side: VehicleSide | null;
   llm_confidence: string | null;
+  llm_reasoning?: string | null; // LLM raw response
 }
 
 export interface DetectionListResponse {
@@ -167,6 +172,9 @@ export interface DashboardStats {
   success_detections: number;
   failed_detections: number;
   total_cameras: number;
+  total_in: number;
+  total_out: number;
+  active_occupancy: number;
 }
 
 // Organization Stats for Admin View

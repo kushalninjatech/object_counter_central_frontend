@@ -6,6 +6,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 3001,
+    host: true,
+    allowedHosts: [
+      'admin-flowershow.kushaldulani.xyz',
+      'localhost',
+      '.kushaldulani.xyz'
+    ],
     proxy: {
       '/api': {
         target: 'http://localhost:8010',

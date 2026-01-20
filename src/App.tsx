@@ -5,6 +5,7 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Organizations from './pages/Organizations';
 import Detections from './pages/Detections';
+import Reports from './pages/Reports';
 import Upload from './pages/Upload';
 
 const queryClient = new QueryClient({
@@ -28,6 +29,7 @@ function App() {
               <Route path="dashboard" element={<Dashboard />} />
               <Route path="organizations" element={<Organizations />} />
               <Route path="detections" element={<Detections />} />
+              <Route path="reports" element={<Reports />} />
               <Route path="upload" element={<Upload />} />
             </Route>
           </Routes>

@@ -1,39 +1,54 @@
 import { useState, useEffect } from 'react';
-import { Key, Shield } from 'lucide-react';
+import { Key, Shield, User, Lock } from 'lucide-react';
 import { setApiToken } from '../services/api';
 
 interface AuthWrapperProps {
   children: React.ReactNode;
 }
 
+// Get credentials from environment variables
+const ADMIN_USERNAME = (import.meta as any).env?.VITE_ADMIN_USERNAME || 'admin';
+const ADMIN_PASSWORD = (import.meta as any).env?.VITE_ADMIN_PASSWORD || 'admin@123';
+const SUPER_ADMIN_TOKEN = (import.meta as any).env?.VITE_SUPER_ADMIN_TOKEN || '';
+
 export default function AuthWrapper({ children }: AuthWrapperProps) {
-  const [token, setToken] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [showTokenInput, setShowTokenInput] = useState(false);
+  const [showLoginForm, setShowLoginForm] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    // Check if token exists in localStorage
-    const savedToken = localStorage.getItem('superAdminToken');
-    if (savedToken) {
-      setToken(savedToken);
-      setApiToken(savedToken);
+    // Check if user is already authenticated
+    const isLoggedIn = localStorage.getItem('adminAuthenticated');
+    if (isLoggedIn === 'true') {
+      // Set the API token for authenticated session
+      setApiToken(SUPER_ADMIN_TOKEN);
+      localStorage.setItem('api_token', SUPER_ADMIN_TOKEN);
       setIsAuthenticated(true);
     } else {
-      setShowTokenInput(true);
+      setShowLoginForm(true);
     }
   }, []);
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (token.trim()) {
-      localStorage.setItem('superAdminToken', token);
-      setApiToken(token);
+    setError('');
+
+    // Validate credentials
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+      // Set the super admin token for API access
+      setApiToken(SUPER_ADMIN_TOKEN);
+      localStorage.setItem('adminAuthenticated', 'true');
       setIsAuthenticated(true);
-      setShowTokenInput(false);
+      setShowLoginForm(false);
+    } else {
+      setError('Invalid username or password');
+      setPassword('');
     }
   };
 
-  if (!isAuthenticated || showTokenInput) {
+  if (!isAuthenticated || showLoginForm) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
         <div className="max-w-md w-full">
@@ -42,8 +57,8 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
             <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl shadow-lg shadow-red-500/50 mb-4">
               <Shield className="h-8 w-8 text-white" />
             </div>
-            <h1 className="text-3xl font-bold text-white mb-2">Super Admin Portal</h1>
-            <p className="text-slate-400">Central ANPR Management System</p>
+            <h1 className="text-3xl font-bold text-white mb-2">Admin Portal</h1>
+            <p className="text-slate-400">Central Object Detection System</p>
           </div>
 
           {/* Auth Card */}
@@ -53,35 +68,61 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                 <Key className="h-5 w-5 text-red-600" />
               </div>
               <div>
-                <h2 className="text-lg font-semibold text-gray-900">Super Admin Access</h2>
-                <p className="text-sm text-gray-500">Enter super admin token</p>
+                <h2 className="text-lg font-semibold text-gray-900">Admin Login</h2>
+                <p className="text-sm text-gray-500">Enter your credentials</p>
               </div>
             </div>
 
             <form onSubmit={handleLogin} className="space-y-4">
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-sm text-red-800">{error}</p>
+                </div>
+              )}
+
               <div>
-                <label htmlFor="token" className="block text-sm font-medium text-gray-700 mb-2">
-                  Super Admin Token
+                <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="flex items-center gap-2">
+                    <User className="h-4 w-4" />
+                    <span>Username</span>
+                  </div>
                 </label>
                 <input
-                  id="token"
-                  type="password"
-                  value={token}
-                  onChange={(e) => setToken(e.target.value)}
-                  placeholder="Enter super admin token..."
-                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 font-mono text-sm"
+                  id="username"
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="Enter username..."
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
                   required
+                  autoComplete="username"
                 />
-                <p className="mt-2 text-xs text-gray-500">
-                  Only super admin organization tokens are accepted
-                </p>
+              </div>
+
+              <div>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
+                  <div className="flex items-center gap-2">
+                    <Lock className="h-4 w-4" />
+                    <span>Password</span>
+                  </div>
+                </label>
+                <input
+                  id="password"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter password..."
+                  className="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-red-500 focus:border-red-500 text-sm"
+                  required
+                  autoComplete="current-password"
+                />
               </div>
 
               <button
                 type="submit"
                 className="w-full bg-gradient-to-r from-red-600 to-red-500 text-white py-3 px-4 rounded-xl font-medium hover:from-red-700 hover:to-red-600 transition-all shadow-lg shadow-red-500/25"
               >
-                Login as Super Admin
+                Login
               </button>
             </form>
 
@@ -90,8 +131,7 @@ export default function AuthWrapper({ children }: AuthWrapperProps) {
                 <div className="flex items-start gap-2">
                   <Shield className="h-4 w-4 text-red-600 mt-0.5" />
                   <div className="text-xs text-red-800">
-                    <strong>Restricted Access:</strong> This portal is for super administrators only.
-                    You need a super admin organization token to access the system.
+                    <strong>Restricted Access:</strong> This portal is for administrators only.
                   </div>
                 </div>
               </div>

@@ -16,7 +16,20 @@ import type {
   HealthResponse,
 } from '../types';
 
-const API_BASE_URL = (import.meta as any).env?.VITE_API_URL || 'http://localhost:8010';
+// Dynamically determine API base URL based on hostname
+const getApiBaseUrl = () => {
+  const hostname = window.location.hostname;
+
+  // If accessing from admin domain, use production backend
+  if (hostname.includes('admin-flowershow.kushaldulani.xyz')) {
+    return 'https://flowershow.kushaldulani.xyz';
+  }
+
+  // Otherwise use localhost or env variable
+  return (import.meta as any).env?.VITE_API_URL || 'http://localhost:8010';
+};
+
+const API_BASE_URL = getApiBaseUrl();
 const API_V1_PREFIX = '/api/v1';
 
 const api = axios.create({
@@ -140,8 +153,10 @@ export const adminApi = {
   getOrganizationStats: (orgId: number) =>
     api.get<OrganizationStats>(`${API_V1_PREFIX}/admin/organizations/${orgId}/stats`),
 
-  getSystemStats: () =>
-    api.get<DashboardStats>(`${API_V1_PREFIX}/admin/stats`),
+  getSystemStats: (dateFilter = 'today') =>
+    api.get<DashboardStats>(`${API_V1_PREFIX}/admin/stats`, {
+      params: { date_filter: dateFilter },
+    }),
 };
 
 // Dashboard API (uses admin stats now)
@@ -153,6 +168,39 @@ export const dashboardApi = {
 export const healthApi = {
   check: () =>
     api.get<HealthResponse>('/health'),
+};
+
+// Analytics API
+export const analyticsApi = {
+  hourly: (startDate?: string, endDate?: string, orgId?: number) =>
+    api.get(`${API_V1_PREFIX}/analytics/hourly`, {
+      params: { start_date: startDate, end_date: endDate, organization_id: orgId },
+    }),
+
+  daily: (days = 30, orgId?: number) =>
+    api.get(`${API_V1_PREFIX}/analytics/daily`, {
+      params: { days, organization_id: orgId },
+    }),
+
+  weekly: (weeks = 12, orgId?: number) =>
+    api.get(`${API_V1_PREFIX}/analytics/weekly`, {
+      params: { weeks, organization_id: orgId },
+    }),
+
+  monthly: (months = 12, orgId?: number) =>
+    api.get(`${API_V1_PREFIX}/analytics/monthly`, {
+      params: { months, organization_id: orgId },
+    }),
+
+  vehicleTypes: (startDate?: string, endDate?: string, orgId?: number) =>
+    api.get(`${API_V1_PREFIX}/analytics/vehicle-types`, {
+      params: { start_date: startDate, end_date: endDate, organization_id: orgId },
+    }),
+
+  cameraPerformance: (startDate?: string, endDate?: string, orgId?: number, limit = 10) =>
+    api.get(`${API_V1_PREFIX}/analytics/camera-performance`, {
+      params: { start_date: startDate, end_date: endDate, organization_id: orgId, limit },
+    }),
 };
 
 export default api;
